@@ -1,5 +1,7 @@
 # ⚙️ Energy Efficiency Analysis of Industrial Machines
 
+👉 Webpage Link :- https://dynamic-croissant-dced67.netlify.app/
+
 This project simulates and analyzes the performance of industrial machines (motors, pumps, compressors, turbines) to identify energy efficiency gaps, potential savings, and predictive maintenance opportunities.  
 
 The goal is to demonstrate how **Python (data analysis, visualization)** and **Excel (dashboards, pivots, what-if analysis)** can be combined to deliver actionable insights for energy management.
@@ -66,7 +68,7 @@ A synthetic dataset of **48 machines over 210 days** was generated with the foll
 
 👉 [Download Excel Dashboard](Energy_Efficiency_Analysis_Dashboard.xlsx)
 
-👉 [View Project Webpage](energy_efficiency_project_overview.html)
+👉 [View Project Webpage](https://dynamic-croissant-dced67.netlify.app/)
 
 ---
 
