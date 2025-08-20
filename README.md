@@ -70,4 +70,9 @@ A synthetic dataset of **48 machines over 210 days** was generated with the foll
 
 ---
 
-## 📂 Project Structure
+👤 Author
+
+Manas Joshi
+Mechanical Engineering, NIT Hamirpur
+📧 [joshi.manas2003@gmail.com@example.com]
+🔗 LinkedIn
