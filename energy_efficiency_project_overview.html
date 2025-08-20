@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Energy Efficiency Analysis of Industrial Machines — Project Report
+    </title>
+    <style>
+      :root {
+        --bg: #0f1115;
+        --card: #151821;
+        --muted: #9aa4b2;
+        --text: #e8ecf1;
+        --accent: #6ea8fe;
+        --accent2: #9cffac;
+        --border: #222738;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica,
+          Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+      }
+      header {
+        padding: 32px 20px;
+        background: linear-gradient(
+          135deg,
+          #0f1115 0%,
+          #101828 40%,
+          #0f1115 100%
+        );
+        border-bottom: 1px solid var(--border);
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 16px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-weight: 750;
+        letter-spacing: 0.2px;
+      }
+      h2 {
+        margin: 28px 0 8px;
+        font-weight: 700;
+      }
+      h3 {
+        margin: 24px 0 8px;
+        font-weight: 650;
+      }
+      p.lead {
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .grid {
+        display: grid;
+        gap: 18px;
+      }
+      .grid.cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid.cols-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      @media (max-width: 960px) {
+        .grid.cols-2,
+        .grid.cols-3 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 6px 30px rgba(0, 0, 0, 0.25);
+      }
+      .kpi {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: baseline;
+      }
+      .kpi .value {
+        font-size: 28px;
+        font-weight: 800;
+      }
+      .kpi .label {
+        color: var(--muted);
+      }
+      .downloads a {
+        display: inline-block;
+        margin-right: 12px;
+        margin-bottom: 12px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        text-decoration: none;
+        background: #111624;
+        color: var(--text);
+      }
+      .downloads a:hover {
+        border-color: var(--accent);
+      }
+      .pill {
+        display: inline-block;
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .table th,
+      .table td {
+        border-bottom: 1px solid var(--border);
+        padding: 8px 10px;
+        text-align: left;
+      }
+      .table tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .table-compact td,
+      .table-compact th {
+        padding: 6px 8px;
+        font-size: 14px;
+      }
+      .img-card img {
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      footer {
+        padding: 40px 20px;
+        color: var(--muted);
+      }
+      code {
+        background: #0c0f16;
+        padding: 2px 6px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <h1>Energy Efficiency Analysis of Industrial Machines</h1>
+        <p class="lead">
+          Motors • Pumps • Compressors • Turbines — RPM, Torque, Temperature,
+          Vibration, Power. Simulated 48 machines for 210 days, cleaned &
+          analyzed in Python, summarized in Excel.
+        </p>
+        <div class="downloads" style="margin-top: 14px">
+          <a href="industrial_machines_dataset.csv" download
+            >⬇️ Download Dataset (CSV)</a
+          >
+          <a href="Energy_Efficiency_Analysis_Dashboard.xlsx" download
+            >⬇️ Download Excel Dashboard</a
+          >
+          <a href="efficiency_by_type.png" download
+            >⬇️ Chart: Efficiency by Type (PNG)</a
+          >
+          <a href="rolling_eff_worst4.png" download
+            >⬇️ Chart: Rolling Efficiency (PNG)</a
+          >
+          <a href="temp_vs_vibration.png" download
+            >⬇️ Chart: Temp vs Vibration (PNG)</a
+          >
+          <a href="avg_spc_by_type.png" download
+            >⬇️ Chart: Avg SPC by Type (PNG)</a
+          >
+        </div>
+        <span class="pill">Last built: 2025-08-20 11:07:06</span>
+      </div>
+    </header>
+
+    <main class="container" style="padding: 24px 0 48px">
+      <section class="grid cols-2">
+        <div class="card">
+          <h2>Project Outcomes</h2>
+          <ul class="muted">
+            <li>
+              KPIs: Efficiency (η), Specific Power Consumption (SPC), Downtime
+              analysis.
+            </li>
+            <li>
+              Type-level benchmarks (75th percentile efficiency) and estimated
+              input kW savings to reach benchmark.
+            </li>
+            <li>
+              Predictive maintenance: linear trend on last 90 days; projected
+              threshold crossing at η &lt; 0.72.
+            </li>
+            <li>
+              Excel dashboard consolidates charts and sheets for quick review
+              and pivoting.
+            </li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Input Sources & Methods</h2>
+          <ul class="muted">
+            <li>
+              <strong>Simulated Dataset:</strong> 48 machines × 210 days
+              (Motors, Pumps, Compressors, Turbines).
+            </li>
+            <li>
+              <strong>Signals:</strong> load %, RPM, torque (Nm), temperature
+              (°C), vibration (mm/s), mechanical output (kW), input power (kW),
+              downtime (min).
+            </li>
+            <li>
+              <strong>Python:</strong> Pandas, NumPy, Matplotlib for cleaning,
+              KPIs, charts.
+            </li>
+            <li>
+              <strong>Excel:</strong> Dashboard with charts; pivot-style
+              summaries in <em>TypeSummary</em>; savings & predictive sheets.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="grid cols-2" style="margin-top: 18px">
+        <div class="card img-card">
+          <h3>Efficiency Distribution by Type</h3>
+          <img src="efficiency_by_type.png" alt="Efficiency by Type" />
+          <p class="muted">
+            Median and spread of η across Motors, Pumps, Compressors, Turbines.
+          </p>
+        </div>
+        <div class="card img-card">
+          <h3>7‑Day Rolling Efficiency — Worst 4 Machines</h3>
+          <img src="rolling_eff_worst4.png" alt="Rolling efficiency" />
+          <p class="muted">
+            Helps identify persistent underperformers for targeted maintenance.
+          </p>
+        </div>
+      </section>
+
+      <section class="grid cols-2" style="margin-top: 18px">
+        <div class="card img-card">
+          <h3>Temperature vs Vibration</h3>
+          <img src="temp_vs_vibration.png" alt="Temperature vs Vibration" />
+          <p class="muted">
+            Elevated vibration alongside high temperature often precedes
+            efficiency decay.
+          </p>
+        </div>
+        <div class="card img-card">
+          <h3>Average Specific Power Consumption by Type</h3>
+          <img src="avg_spc_by_type.png" alt="Average SPC by Type" />
+          <p class="muted">Lower is better; SPC = input kW / unit output.</p>
+        </div>
+      </section>
+
+      <section style="margin-top: 18px" class="grid cols-2">
+        <div class="card">
+          <h2>Type-level Summary (sample)</h2>
+          <table border="1" class="dataframe table table-compact">
+            <thead>
+              <tr style="text-align: right">
+                <th>type</th>
+                <th>avg_efficiency</th>
+                <th>median_efficiency</th>
+                <th>avg_spc</th>
+                <th>avg_input_kW</th>
+                <th>total_downtime_min</th>
+                <th>eff_benchmark</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Compressor</td>
+                <td>0.730</td>
+                <td>0.730</td>
+                <td>0.410</td>
+                <td>7.670</td>
+                <td>3560</td>
+                <td>0.742</td>
+              </tr>
+              <tr>
+                <td>Motor</td>
+                <td>0.843</td>
+                <td>0.842</td>
+                <td>0.467</td>
+                <td>5.164</td>
+                <td>3307</td>
+                <td>0.856</td>
+              </tr>
+              <tr>
+                <td>Pump</td>
+                <td>0.768</td>
+                <td>0.767</td>
+                <td>0.600</td>
+                <td>6.391</td>
+                <td>3992</td>
+                <td>0.780</td>
+              </tr>
+              <tr>
+                <td>Turbine</td>
+                <td>0.824</td>
+                <td>0.823</td>
+                <td>0.158</td>
+                <td>5.464</td>
+                <td>3511</td>
+                <td>0.837</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Top Savings Opportunities (sample)</h2>
+          <table border="1" class="dataframe table table-compact">
+            <thead>
+              <tr style="text-align: right">
+                <th>machine_id</th>
+                <th>type</th>
+                <th>current_efficiency</th>
+                <th>benchmark_efficiency</th>
+                <th>potential_input_kW_savings</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CO-03</td>
+                <td>Compressor</td>
+                <td>0.727</td>
+                <td>0.742</td>
+                <td>0.161</td>
+              </tr>
+              <tr>
+                <td>CO-08</td>
+                <td>Compressor</td>
+                <td>0.728</td>
+                <td>0.742</td>
+                <td>0.142</td>
+              </tr>
+              <tr>
+                <td>CO-10</td>
+                <td>Compressor</td>
+                <td>0.729</td>
+                <td>0.742</td>
+                <td>0.133</td>
+              </tr>
+              <tr>
+                <td>CO-02</td>
+                <td>Compressor</td>
+                <td>0.729</td>
+                <td>0.742</td>
+                <td>0.131</td>
+              </tr>
+              <tr>
+                <td>CO-06</td>
+                <td>Compressor</td>
+                <td>0.730</td>
+                <td>0.742</td>
+                <td>0.126</td>
+              </tr>
+              <tr>
+                <td>PU-08</td>
+                <td>Pump</td>
+                <td>0.766</td>
+                <td>0.780</td>
+                <td>0.121</td>
+              </tr>
+              <tr>
+                <td>CO-05</td>
+                <td>Compressor</td>
+                <td>0.730</td>
+                <td>0.742</td>
+                <td>0.121</td>
+              </tr>
+              <tr>
+                <td>CO-04</td>
+                <td>Compressor</td>
+                <td>0.730</td>
+                <td>0.742</td>
+                <td>0.117</td>
+              </tr>
+              <tr>
+                <td>CO-01</td>
+                <td>Compressor</td>
+                <td>0.730</td>
+                <td>0.742</td>
+                <td>0.116</td>
+              </tr>
+              <tr>
+                <td>PU-09</td>
+                <td>Pump</td>
+                <td>0.767</td>
+                <td>0.780</td>
+                <td>0.110</td>
+              </tr>
+              <tr>
+                <td>CO-11</td>
+                <td>Compressor</td>
+                <td>0.731</td>
+                <td>0.742</td>
+                <td>0.108</td>
+              </tr>
+              <tr>
+                <td>CO-07</td>
+                <td>Compressor</td>
+                <td>0.731</td>
+                <td>0.742</td>
+                <td>0.107</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section style="margin-top: 18px" class="grid cols-2">
+        <div class="card">
+          <h2>Predictive Maintenance (sample)</h2>
+          <table border="1" class="dataframe table table-compact">
+            <thead>
+              <tr style="text-align: right">
+                <th>machine_id</th>
+                <th>current_eff_mean_90d</th>
+                <th>trend_slope_per_day</th>
+                <th>predicted_days_to_cross_threshold</th>
+                <th>predicted_date_below_threshold</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CO-02</td>
+                <td>0.727</td>
+                <td>-0.000</td>
+                <td>None</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td>CO-08</td>
+                <td>0.727</td>
+                <td>-0.000</td>
+                <td>None</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td>CO-06</td>
+                <td>0.727</td>
+                <td>0.000</td>
+                <td>None</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td>CO-03</td>
+                <td>0.728</td>
+                <td>0.000</td>
+                <td>None</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td>CO-07</td>
+                <td>0.729</td>
+                <td>0.000</td>
+                <td>None</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td>CO-05</td>
+                <td>0.729</td>
+                <td>0.000</td>
+                <td>None</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td>CO-04</td>
+                <td>0.731</td>
+                <td>-0.000</td>
+                <td>None</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td>CO-01</td>
+                <td>0.731</td>
+                <td>0.000</td>
+                <td>None</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td>CO-11</td>
+                <td>0.731</td>
+                <td>-0.000</td>
+                <td>None</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td>CO-10</td>
+                <td>0.732</td>
+                <td>0.000</td>
+                <td>None</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td>CO-12</td>
+                <td>0.732</td>
+                <td>0.000</td>
+                <td>None</td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td>CO-09</td>
+                <td>0.732</td>
+                <td>0.000</td>
+                <td>None</td>
+                <td>None</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>How to Reproduce</h2>
+          <ol class="muted">
+            <li>
+              Run the provided Python notebook/script to simulate data, compute
+              KPIs, and export assets.
+            </li>
+            <li>
+              Open <em>Energy_Efficiency_Analysis_Dashboard.xlsx</em> → Review
+              “Dashboard” (charts), then explore <em>TypeSummary</em>,
+              <em>SavingsOpportunities</em>, and <em>PredictiveMaintenance</em>.
+            </li>
+            <li>
+              Adjust thresholds (e.g., η&nbsp;threshold = <code>0.72</code>) or
+              cost per kWh to translate savings into ₹/year.
+            </li>
+            <li>
+              For Excel What‑If: vary load %, temperature, or vibration to see
+              SPC and η sensitivities.
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section style="margin-top: 18px">
+        <div class="card">
+          <h2>Formulas</h2>
+          <ul class="muted">
+            <li>
+              <strong>Efficiency (η)</strong> = Mechanical Output kW / Input
+              Power kW
+            </li>
+            <li>
+              <strong>Specific Power Consumption (SPC)</strong> = Input Power kW
+              / Unit Output (per hr)
+            </li>
+            <li>
+              <strong>Potential Savings (kW)</strong> ≈ Output kW × (1/η<sub
+                >current</sub
+              >
+              − 1/η<sub>benchmark</sub>)
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div>Generated automatically • 2025-08-20</div>
+      </div>
+    </footer>
+  </body>
+</html>
